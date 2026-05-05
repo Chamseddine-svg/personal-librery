@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Library</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="light">
+  <div class="app-container">
+    <!-- Header & Stats -->
+    <header class="app-header">
+      <div class="header-top">
+        <h1 class="app-title">📚 My Library</h1>
+        <button id="theme-toggle" class="btn-icon" aria-label="Toggle dark mode" title="Toggle dark/light mode">🌓</button>
+      </div>
+      <div class="stats-dashboard" aria-live="polite">
+        <div class="stat"><span class="stat-value" id="stat-total">0</span><span class="stat-label">Total</span></div>
+        <div class="stat"><span class="stat-value" id="stat-read">0</span><span class="stat-label">Read</span></div>
+        <div class="stat"><span class="stat-value" id="stat-pages">0</span><span class="stat-label">Pages</span></div>
+        <div class="stat"><span class="stat-value" id="stat-avg-rating">—</span><span class="stat-label">Avg Rating</span></div>
+      </div>
+    </header>
+
+    <!-- Controls: Search, Filter, Sort, Actions -->
+    <div class="controls">
+      <div class="search-filter">
+        <input type="search" id="search-input" placeholder="Search by title or author..." aria-label="Search books">
+        <div class="filter-buttons">
+          <button class="btn-filter active" data-filter="all">All</button>
+          <button class="btn-filter" data-filter="read">Read</button>
+          <button class="btn-filter" data-filter="unread">Unread</button>
+        </div>
+        <select id="sort-select" aria-label="Sort by">
+          <option value="title-asc">Title A–Z</option>
+          <option value="title-desc">Title Z–A</option>
+          <option value="author-asc">Author A–Z</option>
+          <option value="author-desc">Author Z–A</option>
+          <option value="pages-asc">Pages ↑</option>
+          <option value="pages-desc">Pages ↓</option>
+          <option value="rating-desc">Rating ↓</option>
+          <option value="rating-asc">Rating ↑</option>
+        </select>
+      </div>
+      <div class="action-buttons">
+        <button id="add-book-btn" class="btn-primary">+ New Book</button>
+        <button id="export-btn" class="btn-secondary" title="Download library as JSON">Export</button>
+        <label for="import-file" class="btn-secondary import-label">Import</label>
+        <input type="file" id="import-file" accept=".json" class="visually-hidden">
+      </div>
+    </div>
+
+    <!-- Book Grid -->
+    <main id="books-grid" class="books-grid">
+      <!-- Empty state shown dynamically -->
+    </main>
+
+    <!-- Toast / notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Add/Edit Book Dialog -->
+  <dialog id="book-dialog" class="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-content">
+      <h2 id="dialog-title">Add New Book</h2>
+      <form id="book-form" novalidate>
+        <input type="hidden" id="book-id">
+        <div class="form-group">
+          <label for="title">Title <span class="required">*</span></label>
+          <input type="text" id="title" name="title" required maxlength="200">
+          <span class="error-msg" aria-live="polite"></span>
+        </div>
+        <div class="form-group">
+          <label for="author">Author <span class="required">*</span></label>
+          <input type="text" id="author" name="author" required maxlength="150">
+          <span class="error-msg" aria-live="polite"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pages">Pages</label>
+            <input type="number" id="pages" name="pages" min="1" step="1" value="1">
+          </div>
+          <div class="form-group">
+            <label for="isbn">ISBN (optional)</label>
+            <input type="text" id="isbn" name="isbn" pattern="[\d\-]{10,17}" placeholder="e.g. 978-3-16-148410-0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="date-started">Date Started</label>
+            <input type="date" id="date-started" name="dateStarted">
+          </div>
+          <div class="form-group">
+            <label for="date-finished">Date Finished</label>
+            <input type="date" id="date-finished" name="dateFinished">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Rating</label>
+          <div class="star-rating" id="rating-widget" role="radiogroup" aria-label="Rating">
+            <span data-value="1" role="radio" aria-checked="false" tabindex="0" aria-label="1 star">★</span>
+            <span data-value="2" role="radio" aria-checked="false" tabindex="-1" aria-label="2 stars">★</span>
+            <span data-value="3" role="radio" aria-checked="false" tabindex="-1" aria-label="3 stars">★</span>
+            <span data-value="4" role="radio" aria-checked="false" tabindex="-1" aria-label="4 stars">★</span>
+            <span data-value="5" role="radio" aria-checked="false" tabindex="-1" aria-label="5 stars">★</span>
+          </div>
+          <input type="hidden" id="rating" name="rating" value="0">
+        </div>
+        <div class="form-group">
+          <label for="tags">Tags (comma separated)</label>
+          <input type="text" id="tags" name="tags" placeholder="fiction, sci-fi">
+        </div>
+        <div class="form-group">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="3" maxlength="500"></textarea>
+        </div>
+        <div class="form-check">
+          <input type="checkbox" id="read-status" name="read">
+          <label for="read-status">I have read this book</label>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="cancel-dialog-btn" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Confirmation Dialog -->
+  <dialog id="confirm-dialog" class="dialog dialog-sm" aria-labelledby="confirm-title">
+    <div class="dialog-content">
+      <h2 id="confirm-title">Delete book?</h2>
+      <p id="confirm-message">Are you sure you want to remove this book? This can't be undone.</p>
+      <div class="form-actions">
+        <button type="button" id="confirm-cancel" class="btn-secondary">Cancel</button>
+        <button type="button" id="confirm-ok" class="btn-danger">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
